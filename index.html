@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Вера — 2D Аниматор</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0c0c0f;
+      --bg2: #131318;
+      --surface: #1a1a22;
+      --border: rgba(255,255,255,0.07);
+      --accent: #c084fc;
+      --accent2: #f0abfc;
+      --text: #e8e8f0;
+      --muted: #8888a0;
+      --radius: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 48px;
+      backdrop-filter: blur(20px);
+      background: rgba(12,12,15,0.7);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px; right: -200px;
+      width: 700px; height: 700px;
+      background: radial-gradient(circle, rgba(192,132,252,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -150px; left: -150px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(240,171,252,0.07) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-content { max-width: 720px; }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(192,132,252,0.1);
+      border: 1px solid rgba(192,132,252,0.25);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 28px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+    }
+
+    h1 em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-desc {
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.8;
+      margin-bottom: 44px;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 100px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #a855f7);
+      color: #fff;
+      box-shadow: 0 4px 24px rgba(192,132,252,0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(192,132,252,0.45);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface);
+      border-color: rgba(255,255,255,0.15);
+    }
+
+    /* ── SECTION HEADERS ── */
+    section { padding: 100px 48px; }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.75;
+    }
+
+    /* ── ABOUT ── */
+    #about {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .about-text p {
+      color: var(--muted);
+      line-height: 1.85;
+      margin-bottom: 20px;
+      font-size: 1rem;
+    }
+
+    .about-text p:last-child { margin-bottom: 0; }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      transition: border-color 0.2s;
+    }
+
+    .stat-card:hover { border-color: rgba(192,132,252,0.3); }
+
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ── TOOLS ── */
+    .tools-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .tool-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    .tool-chip:hover {
+      border-color: rgba(192,132,252,0.4);
+      background: rgba(192,132,252,0.08);
+      color: var(--accent);
+    }
+
+    .tool-chip svg { opacity: 0.7; }
+
+    /* ── WORKS ── */
+    #works { background: var(--bg); }
+
+    .works-header {
+      max-width: 1200px;
+      margin: 0 auto 56px;
+    }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .work-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .work-card:hover {
+      border-color: rgba(192,132,252,0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+    }
+
+    .work-video-wrap {
+      position: relative;
+      aspect-ratio: 16/9;
+      background: #0a0a0d;
+      overflow: hidden;
+    }
+
+    .work-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .work-play-btn {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.35);
+      opacity: 1;
+      transition: opacity 0.3s;
+    }
+
+    .work-card:hover .work-play-btn { opacity: 0; }
+
+    .work-play-btn svg {
+      width: 52px; height: 52px;
+      color: #fff;
+      filter: drop-shadow(0 2px 12px rgba(0,0,0,0.5));
+    }
+
+    .work-info {
+      padding: 20px 22px 22px;
+    }
+
+    .work-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .work-tag {
+      display: inline-block;
+      background: rgba(192,132,252,0.1);
+      border: 1px solid rgba(192,132,252,0.2);
+      border-radius: 100px;
+      padding: 2px 10px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── VIDEO MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,0.92);
+      backdrop-filter: blur(12px);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-inner {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .modal-inner video {
+      width: 100%;
+      border-radius: var(--radius);
+      display: block;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: -44px; right: 0;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      line-height: 1;
+    }
+
+    .modal-close:hover { opacity: 1; }
+
+    /* ── CONTACT ── */
+    #contact {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+    }
+
+    .contact-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .contact-inner .section-label,
+    .contact-inner .section-title,
+    .contact-inner .section-sub { text-align: center; margin-left: auto; margin-right: auto; }
+
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 28px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+    }
+
+    footer p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      section { padding: 72px 24px; }
+      .hero { padding: 100px 24px 64px; }
+      .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      .about-stats { grid-template-columns: 1fr 1fr; }
+      footer { flex-direction: column; gap: 8px; text-align: center; padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Vera.</div>
+  <ul class="nav-links">
+    <li><a href="#about">Обо мне</a></li>
+    <li><a href="#works">Работы</a></li>
+    <li><a href="#contact">Контакты</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-tag">Доступна к сотрудничеству</div>
+    <h1>2D аниматор<br>и <em>motion</em><br>дизайнер</h1>
+    <p class="hero-desc">
+      Меня зовут Вера — создаю живые, выразительные анимации для веба и брендинга.
+      5 лет опыта в моушн дизайне, веб-анимации и иллюстрации.
+    </p>
+    <div class="hero-cta">
+      <a href="#works" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Смотреть работы
+      </a>
+      <a href="#contact" class="btn btn-outline">Написать мне</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-grid">
+    <div class="about-text">
+      <div class="section-label">Обо мне</div>
+      <h2 class="section-title">Анимация — это<br>мой язык</h2>
+      <p>
+        Я 2D аниматор с 5-летним опытом работы в моушн дизайне и веб-анимации.
+        Занимаюсь созданием анимированных персонажей, интерфейсных микро-анимаций,
+        промо-роликов и брендинговых решений.
+      </p>
+      <p>
+        Работаю с проектами от концепта до финального рендера — от нарратива
+        и раскадровки до финальной доводки. Умею превращать сложные идеи
+        в понятные и визуально красивые анимации.
+      </p>
+
+      <div class="tools-list">
+        <span class="tool-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          After Effects
+        </span>
+        <span class="tool-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8l4 4-4 4"/></svg>
+          Rive
+        </span>
+        <span class="tool-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Illustrator
+        </span>
+        <span class="tool-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Moho
+        </span>
+        <span class="tool-chip">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Hana
+        </span>
+      </div>
+    </div>
+
+    <div class="about-stats">
+      <div class="stat-card">
+        <div class="stat-number">5</div>
+        <div class="stat-label">лет опыта</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">50+</div>
+        <div class="stat-label">проектов</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">2D</div>
+        <div class="stat-label">анимация</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">Web</div>
+        <div class="stat-label">анимация</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WORKS -->
+<section id="works">
+  <div class="works-header">
+    <div class="section-label">Портфолио</div>
+    <h2 class="section-title">Избранные работы</h2>
+    <p class="section-sub">Нажмите на карточку, чтобы посмотреть видео в полном размере.</p>
+  </div>
+
+  <div class="works-grid">
+
+    <div class="work-card" onclick="openModal('8f2452b94b01a4196ab3cb6aa9d51168.mp4')">
+      <div class="work-video-wrap">
+        <video src="8f2452b94b01a4196ab3cb6aa9d51168.mp4" muted playsinline preload="metadata"></video>
+        <div class="work-play-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,0.4)"/><polygon points="10 8 16 12 10 16 10 8" fill="white"/></svg>
+        </div>
+      </div>
+      <div class="work-info">
+        <div class="work-title">Анимация 01</div>
+        <span class="work-tag">Motion Design</span>
+      </div>
+    </div>
+
+    <div class="work-card" onclick="openModal('f414ff6c4808121cbb7cb937ddb3bdb2.mp4')">
+      <div class="work-video-wrap">
+        <video src="f414ff6c4808121cbb7cb937ddb3bdb2.mp4" muted playsinline preload="metadata"></video>
+        <div class="work-play-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,0.4)"/><polygon points="10 8 16 12 10 16 10 8" fill="white"/></svg>
+        </div>
+      </div>
+      <div class="work-info">
+        <div class="work-title">Анимация 02</div>
+        <span class="work-tag">2D Animation</span>
+      </div>
+    </div>
+
+    <div class="work-card" onclick="openModal('original-56fe79938084bfd1ee2b232099bff7cb.mp4')">
+      <div class="work-video-wrap">
+        <video src="original-56fe79938084bfd1ee2b232099bff7cb.mp4" muted playsinline preload="metadata"></video>
+        <div class="work-play-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,0.4)"/><polygon points="10 8 16 12 10 16 10 8" fill="white"/></svg>
+        </div>
+      </div>
+      <div class="work-info">
+        <div class="work-title">Анимация 03</div>
+        <span class="work-tag">Web Animation</span>
+      </div>
+    </div>
+
+    <div class="work-card" onclick="openModal('original-698ec018540446a7ec621bc13a221578.mp4')">
+      <div class="work-video-wrap">
+        <video src="original-698ec018540446a7ec621bc13a221578.mp4" muted playsinline preload="metadata"></video>
+        <div class="work-play-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,0.4)"/><polygon points="10 8 16 12 10 16 10 8" fill="white"/></svg>
+        </div>
+      </div>
+      <div class="work-info">
+        <div class="work-title">Анимация 04</div>
+        <span class="work-tag">Character Animation</span>
+      </div>
+    </div>
+
+    <div class="work-card" onclick="openModal('original-e78d58fbfc9771d17b7b86bd986ff936.mp4')">
+      <div class="work-video-wrap">
+        <video src="original-e78d58fbfc9771d17b7b86bd986ff936.mp4" muted playsinline preload="metadata"></video>
+        <div class="work-play-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11" fill="rgba(0,0,0,0.4)"/><polygon points="10 8 16 12 10 16 10 8" fill="white"/></svg>
+        </div>
+      </div>
+      <div class="work-info">
+        <div class="work-title">Анимация 05</div>
+        <span class="work-tag">Motion Design</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="section-label">Контакты</div>
+    <h2 class="section-title">Давайте создадим<br>что-то классное</h2>
+    <p class="section-sub">
+      Открыта к новым проектам, коллаборациям и фриланс-задачам.
+      Напишите мне — отвечу быстро.
+    </p>
+    <div class="contact-links">
+      <a href="mailto:veoorrra@gmail.com" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        veoorrra@gmail.com
+      </a>
+      <a href="https://dribbble.com/veoorrra" target="_blank" rel="noopener" class="btn btn-outline">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M19.13 5.09C15.22 9.14 10 10.44 2.25 10.94"/><path d="M21.75 12.84c-6.62-1.41-12.14 1-16.38 6.32"/><path d="M8.56 2.75c4.37 6 6 9.42 8 17.72"/></svg>
+        Dribbble
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2024 Вера — 2D Аниматор</p>
+  <p>Сделано с любовью к анимации ✦</p>
+</footer>
+
+<!-- VIDEO MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-inner">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <video id="modal-video" controls autoplay playsinline></video>
+  </div>
+</div>
+
+<script>
+  // Hover-preview for work cards
+  document.querySelectorAll('.work-card').forEach(card => {
+    const video = card.querySelector('video');
+    card.addEventListener('mouseenter', () => {
+      video.currentTime = 0;
+      video.play().catch(() => {});
+    });
+    card.addEventListener('mouseleave', () => {
+      video.pause();
+      video.currentTime = 0;
+    });
+  });
+
+  // Modal
+  function openModal(src) {
+    const modal = document.getElementById('modal');
+    const video = document.getElementById('modal-video');
+    video.src = src;
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(e) {
+    if (e && e.target !== document.getElementById('modal') && !e.target.classList.contains('modal-close')) return;
+    const modal = document.getElementById('modal');
+    const video = document.getElementById('modal-video');
+    modal.classList.remove('open');
+    video.pause();
+    video.src = '';
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal({target: document.getElementById('modal')});
+  });
+
+  // Nav highlight on scroll
+  const sections = document.querySelectorAll('section[id], .hero[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(a => a.style.color = '');
+        const link = document.querySelector(`.nav-links a[href="#${entry.target.id}"]`);
+        if (link) link.style.color = 'var(--text)';
+      }
+    });
+  }, { threshold: 0.4 });
+  sections.forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
